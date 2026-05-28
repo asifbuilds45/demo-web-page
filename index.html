@@ -1,21 +1,1146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My First Webpage</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wandr — Smart Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0D1B2A;
+    --navy-light: #162438;
+    --cream: #F5EDDA;
+    --cream-dark: #EDE0C4;
+    --coral: #E05C35;
+    --coral-light: #F07352;
+    --gold: #C9923A;
+    --gold-light: #E4B567;
+    --white: #FAFAF7;
+    --text-muted: #8A8070;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--navy);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 5%;
+    transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(13,27,42,0.88);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold-light); }
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+  .nav-links a {
+    color: rgba(250,250,247,0.75);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--coral);
+    color: var(--white) !important;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--coral-light) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 640px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1800&q=80') center/cover no-repeat;
+    transform: scale(1.05);
+    animation: kenburns 18s ease-in-out infinite alternate;
+  }
+  @keyframes kenburns {
+    from { transform: scale(1.05) translate(0,0); }
+    to   { transform: scale(1.12) translate(-1%,-0.5%); }
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom,
+      rgba(10,20,35,0.45) 0%,
+      rgba(10,20,35,0.55) 50%,
+      rgba(10,20,35,0.85) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 820px;
+    padding: 0 20px;
+    animation: fadeUp 1s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201,146,58,0.2);
+    border: 1px solid rgba(228,181,103,0.45);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 50px;
+    margin-bottom: 22px;
+    animation: fadeUp 1s 0.15s ease both;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(46px, 8vw, 88px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    animation: fadeUp 1s 0.25s ease both;
+  }
+  .hero h1 em { color: var(--gold-light); font-style: italic; }
+  .hero p {
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(250,250,247,0.72);
+    line-height: 1.65;
+    max-width: 520px;
+    margin: 0 auto 40px;
+    animation: fadeUp 1s 0.35s ease both;
+  }
+
+  /* Search bar */
+  .search-bar {
+    display: flex;
+    background: rgba(255,255,255,0.97);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: fadeUp 1s 0.45s ease both;
+    max-width: 740px; margin: 0 auto;
+  }
+  .search-field {
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: 14px 20px;
+    border-right: 1px solid #E8E0D0;
+    text-align: left;
+  }
+  .search-field:last-of-type { border-right: none; }
+  .search-field label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .search-field input {
+    border: none; outline: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--navy);
+    background: transparent;
+    width: 100%;
+  }
+  .search-field input::placeholder { color: #B0A898; font-weight: 400; }
+  .search-btn {
+    background: var(--coral);
+    border: none; cursor: pointer;
+    padding: 0 28px;
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: var(--coral-light); }
+  .search-btn svg { width: 16px; height: 16px; }
+
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: rgba(250,250,247,0.5);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: fadeUp 1s 0.6s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%,100% { opacity: 0.5; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ── STATS STRIP ── */
+  .stats {
+    background: var(--navy);
+    padding: 28px 5%;
+    display: flex; justify-content: center; gap: 0;
+  }
+  .stat-item {
+    flex: 1; max-width: 220px;
+    text-align: center;
+    padding: 0 24px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 100px 5%; }
+  .section-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 14px;
+  }
+  .section-heading {
+    font-family: var(--serif);
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .section-heading em { font-style: italic; color: var(--coral); }
+  .section-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 500px;
+    margin-top: 14px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how { background: var(--cream); }
+  .how-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .steps {
+    display: flex; flex-direction: column; gap: 36px;
+    margin-top: 40px;
+  }
+  .step {
+    display: flex; gap: 22px; align-items: flex-start;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--coral);
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--coral);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 7px;
+  }
+  .step p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .how-visual {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 4/5;
+    box-shadow: 24px 32px 80px rgba(13,27,42,0.18);
+  }
+  .how-visual img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .how-card {
+    position: absolute;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .how-card.top {
+    top: 24px; left: -28px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .how-card.bottom {
+    bottom: 28px; right: -20px;
+  }
+  .card-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: #FEF0E6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .card-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .card-text span {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .saving-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1A9B5F;
+    background: #E6F9F0;
+    padding: 3px 9px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .price-row {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .price-old { font-size: 13px; color: #B8AFA0; text-decoration: line-through; }
+  .price-new { font-size: 24px; font-weight: 700; color: var(--navy); font-family: var(--serif); }
+
+  /* ── DESTINATIONS ── */
+  .destinations { background: var(--white); }
+  .dest-header {
+    max-width: 1200px; margin: 0 auto 52px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  .view-all {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--coral);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+    padding-bottom: 2px;
+  }
+  .view-all:hover { border-color: var(--coral); }
+  .dest-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+  .dest-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .dest-card:first-child { grid-row: span 2; }
+  .dest-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+  .dest-card:first-child img { min-height: 440px; }
+  .dest-card:not(:first-child) img { min-height: 200px; }
+  .dest-card:hover img { transform: scale(1.06); }
+  .dest-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,15,28,0.78) 0%, transparent 55%);
+  }
+  .dest-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 20px 22px;
+  }
+  .dest-country {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+  }
+  .dest-city {
+    font-family: var(--serif);
+    font-size: 26px; font-weight: 600;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  .dest-card:not(:first-child) .dest-city { font-size: 20px; }
+  .dest-meta {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .dest-price {
+    font-size: 13px; font-weight: 500;
+    color: var(--gold-light);
+  }
+  .dest-rating {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .star { color: var(--gold-light); font-size: 11px; }
+
+  /* ── FEATURES ── */
+  .features { background: var(--navy); padding: 100px 5%; }
+  .feat-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .feat-heading {
+    font-family: var(--serif);
+    font-size: clamp(34px, 4.5vw, 52px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .feat-heading em { font-style: italic; color: var(--gold-light); }
+  .feat-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-top: 16px;
+    max-width: 400px;
+  }
+  .feat-list { margin-top: 44px; display: flex; flex-direction: column; gap: 28px; }
+  .feat-item { display: flex; gap: 18px; align-items: flex-start; }
+  .feat-icon {
+    width: 44px; height: 44px;
+    background: rgba(228,181,103,0.12);
+    border: 1px solid rgba(228,181,103,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .feat-item h4 {
+    font-size: 15px; font-weight: 600;
+    color: var(--white);
+    margin-bottom: 5px;
+  }
+  .feat-item p {
+    font-size: 13px; font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.65;
+  }
+  .feat-visual {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+  }
+  .feat-visual img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.7);
+  }
+  .feat-badge {
+    position: absolute; top: 24px; right: 24px;
+    background: rgba(13,27,42,0.75);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .feat-badge-label {
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 4px;
+  }
+  .feat-badge-value {
+    font-family: var(--serif);
+    font-size: 28px; font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .feat-badge-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 3px;
+  }
+  .ai-pill {
+    position: absolute; bottom: 28px; left: 28px; right: 28px;
+    background: rgba(224, 92, 53, 0.88);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .ai-pill-icon { font-size: 22px; }
+  .ai-pill-text {
+    font-size: 13px; font-weight: 500;
+    color: var(--white);
+    line-height: 1.4;
+  }
+  .ai-pill-sub { font-size: 11px; opacity: 0.7; font-weight: 300; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--cream); padding: 100px 5%; }
+  .test-inner { max-width: 1200px; margin: 0 auto; }
+  .test-header { text-align: center; margin-bottom: 60px; }
+  .test-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .test-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 30px 28px;
+    border: 1px solid rgba(13,27,42,0.06);
+    transition: box-shadow 0.3s;
+  }
+  .test-card:hover { box-shadow: 0 12px 40px rgba(13,27,42,0.1); }
+  .test-stars { color: var(--gold); font-size: 14px; margin-bottom: 16px; letter-spacing: 2px; }
+  .test-quote {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  .test-author { display: flex; align-items: center; gap: 12px; }
+  .test-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .test-name { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+  .test-trip { font-size: 12px; color: var(--text-muted); }
+
+  /* ── CTA ── */
+  .cta-section {
+    position: relative; overflow: hidden;
+    padding: 0;
+  }
+  .cta-bg {
+    background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1800&q=80') center/cover no-repeat;
+    padding: 100px 5%;
+    position: relative;
+  }
+  .cta-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(13,27,42,0.85) 0%, rgba(13,27,42,0.6) 100%);
+  }
+  .cta-content {
+    position: relative; z-index: 2;
+    max-width: 680px; margin: 0 auto;
+    text-align: center;
+  }
+  .cta-content h2 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 5.5vw, 64px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+  .cta-content h2 em { font-style: italic; color: var(--gold-light); }
+  .cta-content p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+  .cta-form {
+    display: flex;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .cta-input {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none;
+    padding: 14px 20px;
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 14px;
+  }
+  .cta-input::placeholder { color: rgba(255,255,255,0.4); }
+  .cta-submit {
+    background: var(--coral);
+    border: none; cursor: pointer;
+    padding: 14px 24px;
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .cta-submit:hover { background: var(--coral-light); }
+  .cta-note { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 14px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    padding: 60px 5% 40px;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 32px;
+  }
+  .footer-brand p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-top: 14px;
+    max-width: 260px;
+  }
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 26px; font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--gold-light); }
+  .footer-col h5 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 18px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul a {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .footer-copy {
+    font-size: 13px;
+    color: rgba(255,255,255,0.25);
+    font-weight: 300;
+  }
+  .footer-social { display: flex; gap: 14px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 14px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .social-btn:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 5%; }
+    .nav-links { display: none; }
+    .search-bar { flex-direction: column; border-radius: 16px; }
+    .search-field { border-right: none; border-bottom: 1px solid #E8E0D0; }
+    .search-field:last-of-type { border-bottom: none; }
+    .search-btn { padding: 16px; justify-content: center; }
+    .how-inner, .feat-inner { grid-template-columns: 1fr; gap: 40px; }
+    .how-visual, .feat-visual { max-height: 360px; }
+    .dest-grid { grid-template-columns: 1fr 1fr; }
+    .dest-card:first-child { grid-column: span 2; grid-row: auto; }
+    .test-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .stats { flex-wrap: wrap; }
+    .stat-item { min-width: 140px; border-right: none; padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
 </head>
 <body>
-    <!-- Main heading -->
-    <h1>Welcome to My Webpage</h1>
 
-    <!-- Paragraph -->
-    <p>This is a simple HTML page created as an example.</p>
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Wand<span>r</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#destinations">Destinations</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#" class="nav-cta">Start Planning</a></li>
+  </ul>
+</nav>
 
-    <!-- Image with alt text -->
-    <img src="https://via.placeholder.com/150" alt="Sample Image">
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Your AI-Powered Travel Companion</div>
+    <h1>Travel <em>Smarter,</em><br>Not Harder</h1>
+    <p>Tell us where you want to go, your budget and dates — Wandr handles the rest. Flights, hotels, experiences — all in one click.</p>
 
-    <!-- Link to another page -->
-    <p>Visit <a href="https://www.example.com" target="_blank">Example.com</a></p>
+    <div class="search-bar">
+      <div class="search-field">
+        <label>Where to?</label>
+        <input type="text" placeholder="Paris, Bali, Tokyo…" />
+      </div>
+      <div class="search-field">
+        <label>Dates</label>
+        <input type="text" placeholder="Jun 12 → Jun 22" />
+      </div>
+      <div class="search-field">
+        <label>Travellers</label>
+        <input type="text" placeholder="2 adults" />
+      </div>
+      <button class="search-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        Search
+      </button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item">
+    <div class="stat-num">2.4M+</div>
+    <div class="stat-label">Happy travellers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">190+</div>
+    <div class="stat-label">Countries covered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">38%</div>
+    <div class="stat-label">Average savings</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">Average app rating</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="reveal">
+      <span class="section-tag">How it works</span>
+      <h2 class="section-heading">Plan your whole trip in <em>minutes</em></h2>
+      <p class="section-sub">No more 12 browser tabs open. Our AI agent does the heavy lifting across hundreds of travel sites so you don't have to.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div>
+            <h3>Tell us your dream</h3>
+            <p>Enter your destination, travel dates, group size, and budget. Add any preferences — beach views, vegan food, pet-friendly hotels.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div>
+            <h3>AI scans everything</h3>
+            <p>Wandr navigates hundreds of flight and hotel sites simultaneously, comparing prices, ratings, and availability in real time.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div>
+            <h3>Pick & book instantly</h3>
+            <p>Get a ranked shortlist with one-click booking. No redirects, no hidden fees — everything locked in from one place.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay: 0.15s;">
+      <div class="how-visual">
+        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80" alt="Road trip planning" loading="lazy" />
+        <div class="how-card top">
+          <div class="card-icon">✈️</div>
+          <div class="card-text">
+            <strong>Best flight found</strong>
+            <span>DXB → NRT · 3 stops scanned</span>
+          </div>
+        </div>
+        <div class="how-card bottom">
+          <div class="saving-tag">You save ₹12,400</div>
+          <div class="price-row">
+            <span class="price-old">₹78,000</span>
+            <span class="price-new">₹65,600</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section class="destinations" id="destinations">
+  <div class="dest-header reveal">
+    <div>
+      <span class="section-tag">Popular now</span>
+      <h2 class="section-heading">Trending <em>destinations</em></h2>
+    </div>
+    <a href="#" class="view-all">View all destinations →</a>
+  </div>
+  <div class="dest-grid reveal">
+    <!-- Large card -->
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=700&q=80" alt="Bali, Indonesia" loading="lazy" />
+      <div class="dest-overlay"></div>
+      <div class="dest-info">
+        <div class="dest-country">Indonesia</div>
+        <div class="dest-city">Bali</div>
+        <div class="dest-meta">
+          <span class="dest-price">from ₹42,000 / person</span>
+          <span class="dest-rating"><span class="star">★</span> 4.9</span>
+        </div>
+      </div>
+    </div>
+    <!-- Small cards -->
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1499856374896-3cc08bd1cfd3?w=600&q=80" alt="Paris, France" loading="lazy" />
+      <div class="dest-overlay"></div>
+      <div class="dest-info">
+        <div class="dest-country">France</div>
+        <div class="dest-city">Paris</div>
+        <div class="dest-meta">
+          <span class="dest-price">from ₹68,000</span>
+          <span class="dest-rating"><span class="star">★</span> 4.8</span>
+        </div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80" alt="Tokyo, Japan" loading="lazy" />
+      <div class="dest-overlay"></div>
+      <div class="dest-info">
+        <div class="dest-country">Japan</div>
+        <div class="dest-city">Tokyo</div>
+        <div class="dest-meta">
+          <span class="dest-price">from ₹55,000</span>
+          <span class="dest-rating"><span class="star">★</span> 4.9</span>
+        </div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=600&q=80" alt="Santorini, Greece" loading="lazy" />
+      <div class="dest-overlay"></div>
+      <div class="dest-info">
+        <div class="dest-country">Greece</div>
+        <div class="dest-city">Santorini</div>
+        <div class="dest-meta">
+          <span class="dest-price">from ₹72,000</span>
+          <span class="dest-rating"><span class="star">★</span> 4.7</span>
+        </div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="Dubai, UAE" loading="lazy" />
+      <div class="dest-overlay"></div>
+      <div class="dest-info">
+        <div class="dest-country">UAE</div>
+        <div class="dest-city">Dubai</div>
+        <div class="dest-meta">
+          <span class="dest-price">from ₹38,000</span>
+          <span class="dest-rating"><span class="star">★</span> 4.6</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="feat-inner">
+    <div class="reveal">
+      <span class="section-tag" style="color: var(--gold-light);">Why Wandr</span>
+      <h2 class="feat-heading">Everything you need,<br><em>nothing you don't</em></h2>
+      <p class="feat-sub">Built by a traveller who got tired of planning trips across 15 browser tabs. Wandr is the tool I wish existed.</p>
+      <div class="feat-list">
+        <div class="feat-item">
+          <div class="feat-icon">🤖</div>
+          <div>
+            <h4>AI agent browsing</h4>
+            <p>Wandr autonomously navigates real travel sites — not just APIs — to find deals that aggregators miss.</p>
+          </div>
+        </div>
+        <div class="feat-item">
+          <div class="feat-icon">💸</div>
+          <div>
+            <h4>Smart budget matching</h4>
+            <p>Set a total trip budget and let Wandr balance flights, hotels and activities intelligently across your trip.</p>
+          </div>
+        </div>
+        <div class="feat-item">
+          <div class="feat-icon">🗺️</div>
+          <div>
+            <h4>Day-by-day itinerary</h4>
+            <p>Auto-generated schedule with maps, local tips, restaurant bookings and real-time travel advisories.</p>
+          </div>
+        </div>
+        <div class="feat-item">
+          <div class="feat-icon">🔔</div>
+          <div>
+            <h4>Price drop alerts</h4>
+            <p>Save a trip and get notified the moment prices drop. Never overpay because you booked too early.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay: 0.2s;">
+      <div class="feat-visual">
+        <img src="https://images.unsplash.com/photo-1504150558240-0b4fd8946624?w=700&q=80" alt="Travel" loading="lazy" />
+        <div class="feat-badge">
+          <div class="feat-badge-label">Avg. savings</div>
+          <div class="feat-badge-value">38%</div>
+          <div class="feat-badge-note">vs. manual booking</div>
+        </div>
+        <div class="ai-pill">
+          <span class="ai-pill-icon">⚡</span>
+          <div class="ai-pill-text">
+            AI found 14 better options
+            <div class="ai-pill-sub">Scanned 240 sites in 4.2 seconds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="test-inner">
+    <div class="test-header reveal">
+      <span class="section-tag">Real stories</span>
+      <h2 class="section-heading" style="font-size: clamp(30px, 4vw, 50px);">Travellers who <em>love</em> Wandr</h2>
+    </div>
+    <div class="test-grid reveal">
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">"Planned my entire Bali honeymoon in 20 minutes. Found us a villa that was ₹18,000 cheaper than what I'd seen on MakeMyTrip. Absolute game changer."</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&q=80" alt="Priya" loading="lazy" />
+          <div>
+            <div class="test-name">Priya Nair</div>
+            <div class="test-trip">Bali honeymoon · 10 nights</div>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">"I travel every month for work. Wandr saves me at least 3 hours per trip. The budget matching is eerily smart — it always finds the right balance."</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Arun" loading="lazy" />
+          <div>
+            <div class="test-name">Arun Krishnamurthy</div>
+            <div class="test-trip">Frequent business traveller</div>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">"Solo trip to Japan — Wandr built me a 12-day itinerary with trains, hostels, and local food spots. I just followed the plan. Best trip of my life."</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80" alt="Meera" loading="lazy" />
+          <div>
+            <div class="test-name">Meera Subramanian</div>
+            <div class="test-trip">Solo Japan trip · 12 days</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-bg">
+    <div class="cta-content reveal">
+      <h2>Ready for your next <em>adventure?</em></h2>
+      <p>Join over 2 million travellers who've stopped guessing and started exploring. Your perfect trip is three clicks away.</p>
+      <div class="cta-form">
+        <input class="cta-input" type="email" placeholder="Enter your email to get started" />
+        <button class="cta-submit">Get early access →</button>
+      </div>
+      <p class="cta-note">Free to use. No credit card required. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">Wand<span>r</span></a>
+      <p>The smart trip planner that handles everything — so you can focus on actually enjoying the journey.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">How it works</a></li>
+        <li><a href="#">Destinations</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Mobile app</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Wandr. Made with ❤️ for travellers everywhere.</p>
+    <div class="footer-social">
+      <a href="#" class="social-btn">𝕏</a>
+      <a href="#" class="social-btn">in</a>
+      <a href="#" class="social-btn">ig</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar on scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
 </body>
 </html>
